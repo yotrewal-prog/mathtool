@@ -1,18 +1,18 @@
-"""
-mathtool.py — решение уравнений вида A*x^2 + B*x + C = 0.
+"""mathtool.py — решение уравнений вида A*x^2 + B*x + C = 0.
 
 Использование:
     python mathtool.py                          вывод справки
     python mathtool.py --help                   вывод справки
     python mathtool.py solve                    ввод коэффициентов с клавиатуры
     python mathtool.py solve -a 1 -b -3 -c 2     решение с заданными коэффициентами
+
+Расчётная часть вынесена в модуль calc.equation: она ничего не печатает
+и возвращает результат значением.
 """
 
 import sys
-import math
 
-# Предельное по модулю значение коэффициента
-MAX_VALUE = 10000
+from calc import equation
 
 HELP_TEXT = (
     "mathtool — решение уравнений вида A*x^2 + B*x + C = 0\n"
@@ -34,18 +34,20 @@ def print_error(message):
 
 def read_coefficients_from_keyboard():
     """Запрашивает коэффициенты A, B, C у пользователя с клавиатуры.
-    Возвращает кортеж строк (a_str, b_str, c_str)."""
-    a_str = input("Введите A: ")
-    b_str = input("Введите B: ")
-    c_str = input("Введите C: ")
-    return a_str, b_str, c_str
+    Возвращает словарь вида {"A": значение, "B": значение, "C": значение}."""
+    coefficients = {}
+    for name in ("A", "B", "C"):
+        text = input(f"Введите {name}: ")
+        try:
+            coefficients[name] = int(text)
+        except ValueError:
+            raise ValueError("коэффициент не является целым числом") from None
+    return coefficients
 
 
 def parse_arguments(argv):
     """Разбор параметров командной строки.
-    Возвращает кортеж строк (a_str, b_str, c_str) с исходными данными,
-    либо завершает работу приложения при ошибке / запросе справки."""
-
+    Возвращает словарь коэффициентов уравнения."""
     # Параметров нет или запрошена справка
     if len(argv) == 0 or argv[0] == "--help":
         print(HELP_TEXT)
@@ -53,8 +55,7 @@ def parse_arguments(argv):
 
     # Первая команда должна быть "solve"
     if argv[0] != "solve":
-        print_error(f"ОШИБКА: неизвестная команда \"{argv[0]}\"")
-        sys.exit(1)
+        raise ValueError(f"неизвестная команда \"{argv[0]}\"")
 
     # Только "solve" — коэффициенты вводятся с клавиатуры
     if len(argv) == 1:
@@ -63,82 +64,49 @@ def parse_arguments(argv):
     # "solve -a .. -b .. -c .." — коэффициенты заданы параметрами
     if len(argv) == 7:
         if argv[1] != "-a" or argv[3] != "-b" or argv[5] != "-c":
-            print_error("ОШИБКА: неизвестный параметр")
-            sys.exit(1)
-        return argv[2], argv[4], argv[6]
-
-    # Любой другой набор параметров считается неверным
-    print_error("ОШИБКА: неверный набор параметров")
-    sys.exit(1)
-
-
-def convert_to_int(a_str, b_str, c_str):
-    """Преобразование строковых коэффициентов в целые числа.
-    При ошибке преобразования завершает работу приложения с кодом 1."""
-    try:
-        a = int(a_str)
-        b = int(b_str)
-        c = int(c_str)
-    except ValueError:
-        print_error("ОШИБКА: коэффициент не является целым числом")
-        sys.exit(1)
-    return a, b, c
-
-
-def validate_range(a, b, c):
-    """Проверка коэффициентов на соответствие допустимому диапазону.
-    При выходе за диапазон завершает работу приложения с кодом 1."""
-    if abs(a) > MAX_VALUE or abs(b) > MAX_VALUE or abs(c) > MAX_VALUE:
-        print_error("ОШИБКА: значение вне допустимого диапазона")
-        sys.exit(1)
-
-
-def solve_linear(b, c):
-    """Решение уравнения B*x + C = 0."""
-    if b != 0:
-        print("Уравнение линейное")
-        x = -c / b
-        print(f"x = {x:.3f}")
+            raise ValueError("неизвестный параметр")
+        coefficients = {"A": argv[2], "B": argv[4], "C": argv[6]}
     else:
-        # B = 0: неизвестное отсутствует, записью уравнения это не является
-        print_error("ОШИБКА: это не уравнение, неизвестное отсутствует")
-        sys.exit(1)
+        # Любой другой набор параметров считается неверным
+        raise ValueError("неверный набор параметров")
+
+    for name, text in coefficients.items():
+        try:
+            coefficients[name] = int(text)
+        except ValueError:
+            raise ValueError("коэффициент не является целым числом") from None
+    return coefficients
 
 
-def solve_quadratic(a, b, c):
-    """Решение уравнения A*x^2 + B*x + C = 0 при A != 0."""
-    print("Уравнение квадратное")
-
-    d = b * b - 4 * a * c
-    print(f"D = {d}")
-
-    if d > 0:
-        x1 = (-b + math.sqrt(d)) / (2 * a)
-        x2 = (-b - math.sqrt(d)) / (2 * a)
-        print(f"x1 = {x1:.3f}")
-        print(f"x2 = {x2:.3f}")
-    elif d == 0:
-        x = -b / (2 * a)
-        print(f"x = {x:.3f}")
-    else:
+def print_solution(kind, discriminant, roots):
+    """Выводит вид уравнения, дискриминант и найденные корни."""
+    print(f"Уравнение {kind}")
+    if discriminant is not None:
+        print(f"Дискриминант: {discriminant}")
+    if not roots:
         print("Действительных корней нет")
+    elif len(roots) == 1:
+        print(f"x = {roots[0]:.3f}")
+    else:
+        print(f"x1 = {roots[0]:.3f}")
+        print(f"x2 = {roots[1]:.3f}")
 
 
 def main():
     # 1. Разбор параметров командной строки, получение исходных данных
-    a_str, b_str, c_str = parse_arguments(sys.argv[1:])
+    # 2. Решение уравнения в модуле calc
+    try:
+        coefficients = parse_arguments(sys.argv[1:])
+        equation.validate_coefficients(coefficients)
+        kind, discriminant, roots = equation.solve(
+            coefficients["A"], coefficients["B"], coefficients["C"]
+        )
+    except ValueError as error:
+        print_error(f"ОШИБКА: {error}")
+        sys.exit(1)
 
-    # 2. Преобразование исходных данных в целые числа
-    a, b, c = convert_to_int(a_str, b_str, c_str)
-
-    # 3. Проверка значений на соответствие ограничениям
-    validate_range(a, b, c)
-
-    # 4. Решение уравнения и вывод результата
-    if a == 0:
-        solve_linear(b, c)
-    else:
-        solve_quadratic(a, b, c)
+    # 3. Вывод результата
+    print_solution(kind, discriminant, roots)
 
     sys.exit(0)
 
