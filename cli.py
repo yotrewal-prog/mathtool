@@ -179,4 +179,46 @@ def build_parser():
         "-i", "--input", help="имя файла с упорядоченным массивом"
     )
 
+    # Команда select: k-я порядковая статистика
+    select_parser = subparsers.add_parser(
+        "select",
+        help="поиск k-й порядковой статистики",
+        description=(
+            "Поиск значения, которое стояло бы на месте k после сортировки "
+            "массива по возрастанию. Массив читается из файла --input либо, "
+            "если он не задан, со стандартного ввода."
+        ),
+        allow_abbrev=False,
+    )
+    select_parser.add_argument(
+        "-k", "--rank", type=int, required=True,
+        help="номер статистики: от 1 до длины массива",
+    )
+    select_parser.add_argument(
+        "-i", "--input", help="имя файла с исходным массивом"
+    )
+    select_parser.add_argument(
+        "--seed", type=int, help="начальное значение генератора"
+    )
+
+    # Команда shuffle: перемешивание массива
+    shuffle_parser = subparsers.add_parser(
+        "shuffle",
+        help="перемешивание массива",
+        description=(
+            "Перемешивание массива алгоритмом Фишера–Йетса. Массив читается "
+            "из файла --input либо, если он не задан, со стандартного ввода."
+        ),
+        allow_abbrev=False,
+    )
+    shuffle_parser.add_argument(
+        "-i", "--input", help="имя файла с исходным массивом"
+    )
+    shuffle_parser.add_argument(
+        "--seed", type=int, help="начальное значение генератора"
+    )
+    shuffle_parser.add_argument(
+        "-o", "--output", help="имя файла для перемешанного массива"
+    )
+
     return parser

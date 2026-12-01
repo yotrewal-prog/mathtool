@@ -8,6 +8,8 @@
     python mathtool.py fill -c 20 --seed 1 -o small.txt
     python mathtool.py sort -m quick -i small.txt
     python mathtool.py search -v 5 -i sorted.txt
+    python mathtool.py select -k 4 -i selection.txt --seed 1
+    python mathtool.py shuffle -i selection.txt --seed 1 -o shuffled.txt
 
 Ввод-вывод сосредоточен здесь: расчётные модули пакета calc ничего не
 печатают и не запрашивают ввод, а возвращают результат значением.
@@ -16,7 +18,7 @@
 import sys
 import time
 
-from calc import arrays, equation, integration, series, sorting, stats
+from calc import arrays, equation, integration, selection, series, sorting, stats
 from cli import build_parser
 
 def print_error(message):
@@ -224,6 +226,25 @@ def handle_search(args):
     return 0
 
 
+def handle_select(args):
+    values = read_array(args.input)
+    result = selection.statistic(values, args.rank, args.seed)
+    print(f"Значение порядковой статистики: {result}")
+    return 0
+
+
+def handle_shuffle(args):
+    values = read_array(args.input)
+    arrays.shuffle(values, args.seed)
+
+    if args.output is not None:
+        write_array(args.output, values)
+    else:
+        print_array(values)
+    print("Массив перемешан.")
+    return 0
+
+
 HANDLERS = {
     "solve": handle_solve,
     "stats": handle_stats,
@@ -232,6 +253,8 @@ HANDLERS = {
     "fill": handle_fill,
     "sort": handle_sort,
     "search": handle_search,
+    "select": handle_select,
+    "shuffle": handle_shuffle,
 }
 
 
