@@ -53,6 +53,14 @@ def fill(count, low=MIN_VALUE, high=MAX_VALUE, seed=None):
     return values
 
 
+def shuffle(values, seed=None):
+    """Перемешивание Фишера–Йетса; список изменяется на месте."""
+    rng = random.Random(seed)
+    for i in range(len(values) - 1, 0, -1):
+        j = rng.randint(0, i)
+        values[i], values[j] = values[j], values[i]
+
+
 def is_sorted_ascending(values):
     """Проверка, что массив упорядочен по возрастанию."""
     for index in range(len(values) - 1):
