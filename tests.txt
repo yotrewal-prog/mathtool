@@ -1,8 +1,8 @@
 Набор тестов для приложения mathtool.py
 =========================================
 
-Лабораторная работа № 4 «Оптимальные алгоритмы сортировки».
-Тесты лабораторных работ № 1–3 сохранены.
+Лабораторная работа № 5 «Поиск, перемешивание и модульные тесты».
+Тесты лабораторных работ № 1–4 сохранены.
 
 Формат блока теста:
     Тест N
@@ -28,6 +28,7 @@
 В тестах команды sort в потоке ошибок всегда есть строка времени вида
 «Время операции sort (heap): 0.000123 с». Её числовое значение зависит
 от машины и не сравнивается; проверяются наличие и формат строки.
+Команды select и shuffle строку времени не выводят.
 
 Тест 1
 Команда: python mathtool.py solve -a 1 -b -3 -c 2
@@ -137,7 +138,8 @@ mathtool solve: error: argument -a: invalid int value: 'abc'
 stdin: <пусто>
 stdout: <пусто>
 stderr:
-usage: mathtool [-h] {solve,stats,series,integrate,fill,sort,search} ...
+usage: mathtool [-h]
+                {solve,stats,series,integrate,fill,sort,search,select,shuffle} ...
 mathtool: error: unrecognized arguments: -x 1
 Код возврата: 2
 
@@ -173,7 +175,8 @@ stderr: <пусто>
 stdin: <пусто>
 stdout: <пусто>
 stderr:
-usage: mathtool [-h] {solve,stats,series,integrate,fill,sort,search} ...
+usage: mathtool [-h]
+                {solve,stats,series,integrate,fill,sort,search,select,shuffle} ...
 mathtool: error: unrecognized arguments: extra
 Код возврата: 2
 
@@ -866,12 +869,13 @@ stderr: <пусто>
 Команда: python mathtool.py
 stdin: <пусто>
 stdout:
-usage: mathtool [-h] {solve,stats,series,integrate,fill,sort,search} ...
+usage: mathtool [-h]
+                {solve,stats,series,integrate,fill,sort,search,select,shuffle} ...
 
 mathtool — расчёты над уравнениями, числовыми последовательностями и массивами
 
 positional arguments:
-  {solve,stats,series,integrate,fill,sort,search}
+  {solve,stats,series,integrate,fill,sort,search,select,shuffle}
     solve               решение уравнения A*x^2 + B*x + C = 0
     stats               показатели числовой последовательности
     series              сумма числового ряда
@@ -879,6 +883,8 @@ positional arguments:
     fill                генерация массива случайных целых чисел
     sort                сортировка массива
     search              двоичный поиск значения в упорядоченном массиве
+    select              поиск k-й порядковой статистики
+    shuffle             перемешивание массива
 
 options:
   -h, --help            show this help message and exit
@@ -889,12 +895,13 @@ stderr: <пусто>
 Команда: python mathtool.py --help
 stdin: <пусто>
 stdout:
-usage: mathtool [-h] {solve,stats,series,integrate,fill,sort,search} ...
+usage: mathtool [-h]
+                {solve,stats,series,integrate,fill,sort,search,select,shuffle} ...
 
 mathtool — расчёты над уравнениями, числовыми последовательностями и массивами
 
 positional arguments:
-  {solve,stats,series,integrate,fill,sort,search}
+  {solve,stats,series,integrate,fill,sort,search,select,shuffle}
     solve               решение уравнения A*x^2 + B*x + C = 0
     stats               показатели числовой последовательности
     series              сумма числового ряда
@@ -902,6 +909,8 @@ positional arguments:
     fill                генерация массива случайных целых чисел
     sort                сортировка массива
     search              двоичный поиск значения в упорядоченном массиве
+    select              поиск k-й порядковой статистики
+    shuffle             перемешивание массива
 
 options:
   -h, --help            show this help message and exit
@@ -988,8 +997,9 @@ stderr: <пусто>
 stdin: <пусто>
 stdout: <пусто>
 stderr:
-usage: mathtool [-h] {solve,stats,series,integrate,fill,sort,search} ...
-mathtool: error: argument command: invalid choice: 'badcmd' (choose from 'solve', 'stats', 'series', 'integrate', 'fill', 'sort', 'search')
+usage: mathtool [-h]
+                {solve,stats,series,integrate,fill,sort,search,select,shuffle} ...
+mathtool: error: argument command: invalid choice: 'badcmd' (choose from 'solve', 'stats', 'series', 'integrate', 'fill', 'sort', 'search', 'select', 'shuffle')
 Код возврата: 2
 
 Тест 86
@@ -1890,6 +1900,272 @@ stdout: <пусто>
 stderr:
 ОШИБКА: файл не открывается
 Код возврата: 1
+
+Тест 165
+Примечание: select: пример из файла, k = 4.
+Команда: python mathtool.py select -k 4 -i selection.txt --seed 1
+stdin: <пусто>
+stdout:
+Значение порядковой статистики: 35
+stderr: <пусто>
+Код возврата: 0
+
+Тест 166
+Примечание: select: первый элемент, k = 1.
+Команда: python mathtool.py select -k 1 -i selection.txt --seed 1
+stdin: <пусто>
+stdout:
+Значение порядковой статистики: 11
+stderr: <пусто>
+Код возврата: 0
+
+Тест 167
+Примечание: select: последний элемент, k = 9.
+Команда: python mathtool.py select -k 9 -i selection.txt --seed 1
+stdin: <пусто>
+stdout:
+Значение порядковой статистики: 87
+stderr: <пусто>
+Код возврата: 0
+
+Тест 168
+Примечание: select: повторы, ввод с клавиатуры.
+Команда: python mathtool.py select -k 2
+stdin:
+5 2 2 9
+stdout:
+Значение порядковой статистики: 2
+stderr:
+Введите числа через пробел (пустая строка — конец):
+Код возврата: 0
+
+Тест 169
+Примечание: select: k = 0.
+Команда: python mathtool.py select -k 0 -i selection.txt
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: номер статистики вне диапазона 1..9
+Код возврата: 1
+
+Тест 170
+Примечание: select: k больше длины массива.
+Команда: python mathtool.py select -k 10 -i selection.txt
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: номер статистики вне диапазона 1..9
+Код возврата: 1
+
+Тест 171
+Примечание: select: отрицательный k.
+Команда: python mathtool.py select -k -1 -i selection.txt
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: номер статистики вне диапазона 1..9
+Код возврата: 1
+
+Тест 172
+Примечание: select: нецелый k, ошибка argparse.
+Команда: python mathtool.py select -k abc -i selection.txt
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+usage: mathtool select [-h] -k RANK [-i INPUT] [--seed SEED]
+mathtool select: error: argument -k/--rank: invalid int value: 'abc'
+Код возврата: 2
+
+Тест 173
+Примечание: select: не указан -k, ошибка argparse.
+Команда: python mathtool.py select -i selection.txt
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+usage: mathtool select [-h] -k RANK [-i INPUT] [--seed SEED]
+mathtool select: error: the following arguments are required: -k/--rank
+Код возврата: 2
+
+Тест 174
+Примечание: select: пустой ввод с клавиатуры.
+Команда: python mathtool.py select -k 1
+stdin:
+
+stdout: <пусто>
+stderr:
+Введите числа через пробел (пустая строка — конец):
+ОШИБКА: количество элементов вне диапазона 1..1000000
+Код возврата: 1
+
+Тест 175
+Примечание: select: значение вне диапазона.
+Команда: python mathtool.py select -k 1
+stdin:
+101
+stdout: <пусто>
+stderr:
+Введите числа через пробел (пустая строка — конец):
+ОШИБКА: значение 101 вне диапазона -100..100
+Код возврата: 1
+
+Тест 176
+Примечание: select: файл не открывается.
+Команда: python mathtool.py select -k 1 -i nosuch.txt
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: файл не открывается
+Код возврата: 1
+
+Тест 177
+Примечание: Справка select перечисляет параметры.
+Команда: python mathtool.py select --help
+stdin: <пусто>
+stdout:
+usage: mathtool select [-h] -k RANK [-i INPUT] [--seed SEED]
+
+Поиск значения, которое стояло бы на месте k после сортировки массива по
+возрастанию. Массив читается из файла --input либо, если он не задан, со
+стандартного ввода.
+
+options:
+  -h, --help         show this help message and exit
+  -k, --rank RANK    номер статистики: от 1 до длины массива
+  -i, --input INPUT  имя файла с исходным массивом
+  --seed SEED        начальное значение генератора
+stderr: <пусто>
+Код возврата: 0
+
+Тест 178
+Примечание: shuffle: пример из файла, запись результата.
+Команда: python mathtool.py shuffle -i selection.txt --seed 1 -o shuffled.txt
+stdin: <пусто>
+stdout:
+Записано элементов: 9 в файл shuffled.txt
+Массив перемешан.
+stderr: <пусто>
+Код возврата: 0
+
+Тест 179
+Примечание: shuffle: тот же seed, новый файл; содержимое совпадает с shuffled.txt.
+Команда: python mathtool.py shuffle -i selection.txt --seed 1 -o shuffled2.txt
+stdin: <пусто>
+stdout:
+Записано элементов: 9 в файл shuffled2.txt
+Массив перемешан.
+stderr: <пусто>
+Код возврата: 0
+
+Тест 180
+Примечание: shuffle: ввод с клавиатуры.
+Команда: python mathtool.py shuffle --seed 1
+stdin:
+1 2 3 4 5
+stdout:
+3 4 5 1 2
+Массив перемешан.
+stderr:
+Введите числа через пробел (пустая строка — конец):
+Код возврата: 0
+
+Тест 181
+Примечание: shuffle: пустой ввод с клавиатуры.
+Команда: python mathtool.py shuffle --seed 1
+stdin:
+
+stdout: <пусто>
+stderr:
+Введите числа через пробел (пустая строка — конец):
+ОШИБКА: количество элементов вне диапазона 1..1000000
+Код возврата: 1
+
+Тест 182
+Примечание: shuffle: значение вне диапазона.
+Команда: python mathtool.py shuffle --seed 1
+stdin:
+101
+stdout: <пусто>
+stderr:
+Введите числа через пробел (пустая строка — конец):
+ОШИБКА: значение 101 вне диапазона -100..100
+Код возврата: 1
+
+Тест 183
+Примечание: shuffle: файл не открывается.
+Команда: python mathtool.py shuffle -i nosuch.txt
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: файл не открывается
+Код возврата: 1
+
+Тест 184
+Примечание: shuffle: файл не записывается.
+Команда: python mathtool.py shuffle -i selection.txt --seed 1 -o .
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: файл не записывается
+Код возврата: 1
+
+Тест 185
+Примечание: Справка shuffle перечисляет параметры.
+Команда: python mathtool.py shuffle --help
+stdin: <пусто>
+stdout:
+usage: mathtool shuffle [-h] [-i INPUT] [--seed SEED] [-o OUTPUT]
+
+Перемешивание массива алгоритмом Фишера–Йетса. Массив читается из файла
+--input либо, если он не задан, со стандартного ввода.
+
+options:
+  -h, --help           show this help message and exit
+  -i, --input INPUT    имя файла с исходным массивом
+  --seed SEED          начальное значение генератора
+  -o, --output OUTPUT  имя файла для перемешанного массива
+stderr: <пусто>
+Код возврата: 0
+
+Тест 186
+Примечание: sort: упорядочить перемешанный массив перед search.
+Команда: python mathtool.py sort -m quick -i shuffled.txt -o shuffled_sorted.txt
+stdin: <пусто>
+stdout:
+Записано элементов: 9 в файл shuffled_sorted.txt
+Массив отсортирован.
+stderr:
+<строка «Время операции sort (quick): … с», значение не сравнивается>
+Код возврата: 0
+
+Тест 187
+Примечание: search: значение в упорядоченном перемешанном массиве.
+Команда: python mathtool.py search -v 35 -i shuffled_sorted.txt
+stdin: <пусто>
+stdout:
+Значение 35 имеет элемент с индексом 4.
+stderr: <пусто>
+Код возврата: 0
+
+Тест 188
+Примечание: search: перемешанный массив не упорядочен.
+Команда: python mathtool.py search -v 35 -i shuffled.txt
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: массив не упорядочен по возрастанию
+Код возврата: 1
+
+Модульные тесты
+===============
+
+Расчётные функции проверяются автоматически:
+
+    python -m unittest discover -s tests -v
+
+Тесты находятся в каталоге tests: test_selection.py — порядковая статистика,
+test_arrays.py — перемешивание, test_sorting.py — все семь сортировок,
+test_search.py — двоичный поиск. Сейчас выполняется 23 теста, отчёт
+заканчивается строкой OK.
 
 Сравнение времени сортировок
 =============================
