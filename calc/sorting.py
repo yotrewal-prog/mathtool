@@ -106,6 +106,38 @@ def quick_range(values, left, right, descending):
             right = j
 
 
+def merge(values, descending=False):
+    """Сортировка слиянием."""
+    merge_range(values, 0, len(values) - 1, descending)
+
+
+def merge_range(values, left, right, descending):
+    """Сортировка слиянием части массива с границами left и right."""
+    if left >= right:
+        return
+    middle = (left + right) // 2
+    merge_range(values, left, middle, descending)
+    merge_range(values, middle + 1, right, descending)
+    merge_parts(values, left, middle, right, descending)
+
+
+def merge_parts(values, left, middle, right, descending):
+    """Слияние двух упорядоченных частей массива."""
+    result = []
+    i = left
+    j = middle + 1
+    while i <= middle and j <= right:
+        if earlier(values[j], values[i], descending):
+            result.append(values[j])
+            j += 1
+        else:
+            result.append(values[i])
+            i += 1
+    result.extend(values[i:middle + 1])
+    result.extend(values[j:right + 1])
+    values[left:right + 1] = result
+
+
 # Таблица сортировок: имя из командной строки — функция сортировки.
 # Добавление сортировки — новая функция и строка таблицы.
 METHODS = {
@@ -114,4 +146,5 @@ METHODS = {
     "insertion": insertion,
     "counting": counting,
     "quick": quick,
+    "merge": merge,
 }
