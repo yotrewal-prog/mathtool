@@ -6,7 +6,7 @@
     python mathtool.py series --func sqplus --eps 0.0001
     python mathtool.py integrate --func ratio --from 0 --to 20 --steps 1000
     python mathtool.py fill -c 20 --seed 1 -o small.txt
-    python mathtool.py sort -m bubble -i small.txt
+    python mathtool.py sort -m quick -i small.txt
     python mathtool.py search -v 5 -i sorted.txt
 
 Ввод-вывод сосредоточен здесь: расчётные модули пакета calc ничего не
