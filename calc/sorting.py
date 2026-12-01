@@ -14,6 +14,13 @@ def out_of_order(left, right, descending):
     return left > right
 
 
+def earlier(left, right, descending):
+    """Проверка, что left должно стоять раньше right."""
+    if descending:
+        return left > right
+    return left < right
+
+
 def bubble(values, descending=False):
     """Сортировка пузырьком."""
     n = len(values)
@@ -68,6 +75,37 @@ def counting(values, descending=False):
             position += 1
 
 
+def quick(values, descending=False):
+    """Быстрая сортировка Хоара."""
+    quick_range(values, 0, len(values) - 1, descending)
+
+
+def quick_range(values, left, right, descending):
+    """Быстрая сортировка части массива с границами left и right."""
+    while left < right:
+        pivot = values[(left + right) // 2]
+        i = left
+        j = right
+        while i <= j:
+            while earlier(values[i], pivot, descending):
+                i += 1
+            while earlier(pivot, values[j], descending):
+                j -= 1
+            if i <= j:
+                values[i], values[j] = values[j], values[i]
+                i += 1
+                j -= 1
+        # Рекурсия только для меньшей части: глубина стека O(log n)
+        if j - left < right - i:
+            if left < j:
+                quick_range(values, left, j, descending)
+            left = i
+        else:
+            if i < right:
+                quick_range(values, i, right, descending)
+            right = j
+
+
 # Таблица сортировок: имя из командной строки — функция сортировки.
 # Добавление сортировки — новая функция и строка таблицы.
 METHODS = {
@@ -75,4 +113,5 @@ METHODS = {
     "selection": selection,
     "insertion": insertion,
     "counting": counting,
+    "quick": quick,
 }
