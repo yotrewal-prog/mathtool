@@ -8,26 +8,22 @@
 
 import argparse
 
-from calc import integration, series
+from calc import arrays, integration, series, sorting
 
 
 def build_parser():
-    """Создаёт разборщик параметров командной строки и возвращает его.
 
-    Разборщик объявляет все четыре команды приложения: их параметры
-    заданы в постановке задачи и входят в общую справку.
-    """
     parser = argparse.ArgumentParser(
         prog="mathtool",
         description=(
-            "mathtool — расчёты над уравнениями и числовыми последовательностями"
+            "mathtool — расчёты над уравнениями, числовыми последовательностями "
+            "и массивами"
         ),
         allow_abbrev=False,
     )
     subparsers = parser.add_subparsers(dest="command")
 
-    # Команда solve: коэффициенты уравнения задаются параметрами
-    # либо, если они не указаны, запрашиваются с клавиатуры
+
     solve_parser = subparsers.add_parser(
         "solve",
         help="решение уравнения A*x^2 + B*x + C = 0",
@@ -108,6 +104,79 @@ def build_parser():
     )
     integrate_parser.add_argument(
         "--steps", type=int, required=True, help="число прямоугольников: от 1 до 100000"
+    )
+
+    # Команда fill: генерация массива случайных целых чисел
+    fill_parser = subparsers.add_parser(
+        "fill",
+        help="генерация массива случайных целых чисел",
+        description=(
+            "Создание массива случайных целых чисел. Результат выводится "
+            "на экран либо записывается в файл --output."
+        ),
+        allow_abbrev=False,
+    )
+    fill_parser.add_argument(
+        "-c", "--count", type=int, required=True,
+        help=f"количество элементов: от 1 до {arrays.MAX_COUNT}",
+    )
+    fill_parser.add_argument(
+        "--min", dest="low", type=int, default=arrays.MIN_VALUE,
+        help=f"наименьшее значение: от {arrays.MIN_VALUE} до {arrays.MAX_VALUE}",
+    )
+    fill_parser.add_argument(
+        "--max", dest="high", type=int, default=arrays.MAX_VALUE,
+        help=f"наибольшее значение: от {arrays.MIN_VALUE} до {arrays.MAX_VALUE}",
+    )
+    fill_parser.add_argument(
+        "--seed", type=int, help="начальное значение генератора"
+    )
+    fill_parser.add_argument(
+        "-o", "--output", help="имя файла для созданного массива"
+    )
+
+    # Команда sort: сортировка массива
+    sort_parser = subparsers.add_parser(
+        "sort",
+        help="сортировка массива",
+        description=(
+            "Сортировка массива. Массив читается из файла --input либо, "
+            "если он не задан, со стандартного ввода."
+        ),
+        allow_abbrev=False,
+    )
+    sort_parser.add_argument(
+        "-m", "--method", choices=sorted(sorting.METHODS), required=True,
+        help="метод сортировки: " + ", ".join(sorted(sorting.METHODS)),
+    )
+    sort_parser.add_argument(
+        "--order", choices=("asc", "desc"), default="asc",
+        help="направление сортировки: asc — по возрастанию, desc — по убыванию",
+    )
+    sort_parser.add_argument(
+        "-i", "--input", help="имя файла с исходным массивом"
+    )
+    sort_parser.add_argument(
+        "-o", "--output", help="имя файла для отсортированного массива"
+    )
+
+    # Команда search: двоичный поиск в упорядоченном массиве
+    search_parser = subparsers.add_parser(
+        "search",
+        help="двоичный поиск значения в упорядоченном массиве",
+        description=(
+            "Двоичный поиск значения в массиве, упорядоченном по возрастанию. "
+            "Массив читается из файла --input либо, если он не задан, "
+            "со стандартного ввода."
+        ),
+        allow_abbrev=False,
+    )
+    search_parser.add_argument(
+        "-v", "--value", type=int, required=True,
+        help=f"искомое число: по модулю не более {arrays.MAX_SEARCH}",
+    )
+    search_parser.add_argument(
+        "-i", "--input", help="имя файла с упорядоченным массивом"
     )
 
     return parser

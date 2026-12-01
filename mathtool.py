@@ -5,25 +5,24 @@
     python mathtool.py stats --input numbers.txt  показатели последовательности
     python mathtool.py series --func sqplus --eps 0.0001
     python mathtool.py integrate --func ratio --from 0 --to 20 --steps 1000
+    python mathtool.py fill -c 20 --seed 1 -o small.txt
+    python mathtool.py sort -m bubble -i small.txt
+    python mathtool.py search -v 5 -i sorted.txt
 
 Ввод-вывод сосредоточен здесь: расчётные модули пакета calc ничего не
 печатают и не запрашивают ввод, а возвращают результат значением.
 """
 
 import sys
+import time
 
-from calc import equation, integration, series, stats
+from calc import arrays, equation, integration, series, sorting, stats
 from cli import build_parser
 
-
 def print_error(message):
-    """Выводит сообщение об ошибке в стандартный поток ошибок."""
     print(message, file=sys.stderr)
 
-
 def read_coefficients_from_keyboard():
-    """Запрашивает коэффициенты A, B, C у пользователя с клавиатуры.
-    Возвращает словарь вида {"A": значение, "B": значение, "C": значение}."""
     coefficients = {}
     for name in ("A", "B", "C"):
         text = input(f"Введите {name}: ")
@@ -35,22 +34,15 @@ def read_coefficients_from_keyboard():
 
 
 def get_coefficients(args):
-    """Получает коэффициенты уравнения из параметров или с клавиатуры.
-
-    Возвращает словарь вида {"A": значение, "B": значение, "C": значение}.
-    """
     coefficients = {"A": args.a, "B": args.b, "C": args.c}
     if all(value is None for value in coefficients.values()):
-        # Ни одного параметра: значения запрашиваются с клавиатуры
         return read_coefficients_from_keyboard()
     if any(value is None for value in coefficients.values()):
-        # Задана только часть коэффициентов: это неверный набор данных
         raise ValueError("укажите все три коэффициента либо ни одного")
     return coefficients
 
 
 def print_solution(kind, discriminant, roots):
-    """Выводит вид уравнения, дискриминант и найденные корни."""
     print(f"Уравнение {kind}")
     if discriminant is not None:
         print(f"Дискриминант: {discriminant}")
@@ -64,11 +56,6 @@ def print_solution(kind, discriminant, roots):
 
 
 def handle_solve(args):
-    """Обработчик команды solve.
-
-    Получает коэффициенты, проверяет их, вызывает расчёт и печатает результат.
-    Возвращает код завершения: 0 — расчёт выполнен, 1 — ошибка в данных.
-    """
     coefficients = get_coefficients(args)
     equation.validate_coefficients(coefficients)
     kind, discriminant, roots = equation.solve(
@@ -79,11 +66,6 @@ def handle_solve(args):
 
 
 def parse_numbers(source):
-    """Преобразует строки источника в список чисел.
-
-    source — поток с текстом (файл или стандартный ввод).
-    При нечисловом слове возбуждает исключение ValueError.
-    """
     values = []
     for line in source:
         for word in line.split():
@@ -96,11 +78,6 @@ def parse_numbers(source):
 
 
 def read_numbers(path):
-    """Читает числа из файла path или из стандартного ввода.
-
-    Возвращает список чисел. Файл открывается на время чтения и закрывается
-    сам; стандартный ввод не открывается и не закрывается.
-    """
     if path is None:
         return parse_numbers(sys.stdin)
     try:
@@ -110,17 +87,66 @@ def read_numbers(path):
         raise ValueError("файл не открывается") from None
 
 
-def handle_stats(args):
-    """Обработчик команды stats.
+def parse_array_text(text):
+    words = text.replace(",", " ").split()
+    values = []
+    for word in words:
+        try:
+            values.append(int(word))
+        except ValueError:
+            raise ValueError(f"{word} не является целым числом") from None
+    return values
 
-    Читает числа, проверяет их, вычисляет показатели и печатает их.
-    Возвращает код завершения: 0 — расчёт выполнен, 1 — ошибка в данных.
-    """
+
+def read_array(path):
+    if path is not None:
+        try:
+            with open(path, encoding="utf-8-sig") as handle:
+                text = handle.read()
+        except OSError:
+            raise ValueError("файл не открывается") from None
+        values = parse_array_text(text)
+    else:
+        print("Введите числа через пробел (пустая строка — конец):", file=sys.stderr)
+        lines = []
+        while True:
+            try:
+                line = input()
+            except EOFError:
+                break
+            if not line.strip():
+                break
+            lines.append(line)
+        values = parse_array_text(" ".join(lines))
+    arrays.validate_values(values)
+    return values
+
+
+def write_array(path, values):
+    try:
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write(" ".join(str(value) for value in values) + "\n")
+    except OSError:
+        raise ValueError("файл не записывается") from None
+    print(f"Записано элементов: {len(values)} в файл {path}")
+
+
+def print_array(values):
+    print(" ".join(str(value) for value in values))
+
+
+def measure(name, operation, parameters):
+    start = time.perf_counter()
+    result = operation(*parameters)
+    elapsed = time.perf_counter() - start
+    print(f"Время операции {name}: {elapsed:.6f} с", file=sys.stderr)
+    return result
+
+
+def handle_stats(args):
     values = read_numbers(args.input)
     stats.validate_values(values)
 
-    # Вывод показателей: цикл ничего не знает о показателях,
-    # он знает только, что у каждого есть подпись, функция и формат
     for label, function, form in stats.REPORT:
         value = function(values)
         if value is None:
@@ -131,13 +157,6 @@ def handle_stats(args):
 
 
 def handle_series(args):
-    """Обработчик команды series.
-
-    Проверяет параметры, вычисляет сумму ряда и печатает формулу, число
-    слагаемых и саму сумму. Формула печатается после проверки параметров:
-    сообщение об ошибке выводится прежде любого результата.
-    Возвращает код завершения: 0 — расчёт выполнен, 1 — ошибка в данных.
-    """
     term, formula = series.FORMULAS[args.func]
     if args.terms is not None:
         series.validate_terms(args.terms)
@@ -153,13 +172,6 @@ def handle_series(args):
 
 
 def handle_integrate(args):
-    """Обработчик команды integrate.
-
-    Проверяет параметры, вычисляет интеграл и печатает формулу функции
-    и значение интеграла. Формула печатается после проверки параметров:
-    сообщение об ошибке выводится прежде любого результата.
-    Возвращает код завершения: 0 — расчёт выполнен, 1 — ошибка в данных.
-    """
     function, formula, low, high, strict = integration.FUNCTIONS[args.func]
     integration.validate_limits(args.start, args.stop, low, high, strict)
     integration.validate_steps(args.steps)
@@ -170,27 +182,67 @@ def handle_integrate(args):
     return 0
 
 
-# Обработчики команд: добавление новой команды не изменяет остальные
+
+def handle_fill(args):
+    arrays.validate_count(args.count)
+    arrays.validate_bounds(args.low, args.high)
+    values = arrays.fill(args.count, args.low, args.high, args.seed)
+
+    if args.output is not None:
+        write_array(args.output, values)
+    else:
+        print_array(values)
+    return 0
+
+
+def handle_sort(args):
+    values = read_array(args.input)
+    method = sorting.METHODS[args.method]
+    descending = args.order == "desc"
+
+    measure(f"sort ({args.method})", method, [values, descending])
+
+    if args.output is not None:
+        write_array(args.output, values)
+    else:
+        print_array(values)
+    print("Массив отсортирован.")
+    return 0
+
+
+def handle_search(args):
+    arrays.validate_search_value(args.value)
+    values = read_array(args.input)
+    if not arrays.is_sorted_ascending(values):
+        raise ValueError("массив не упорядочен по возрастанию")
+
+    index = arrays.binary_search(values, args.value)
+    if index is None:
+        print(f"Значение {args.value} не найдено.")
+        return 1
+    print(f"Значение {args.value} имеет элемент с индексом {index + 1}.")
+    return 0
+
+
 HANDLERS = {
     "solve": handle_solve,
     "stats": handle_stats,
     "series": handle_series,
     "integrate": handle_integrate,
+    "fill": handle_fill,
+    "sort": handle_sort,
+    "search": handle_search,
 }
 
 
 def main(argv):
-    """Точка входа приложения. Возвращает код завершения."""
-    # 1. Разбор параметров командной строки
     parser = build_parser()
     args = parser.parse_args(argv)
 
-    # Команда не указана — вывод справки
     if args.command is None:
         parser.print_help()
         return 0
 
-    # 2. Обработка команды: получение данных, проверка, расчёт, вывод
     try:
         return HANDLERS[args.command](args)
     except (ValueError, OSError) as error:
