@@ -138,6 +138,29 @@ def merge_parts(values, left, middle, right, descending):
     values[left:right + 1] = result
 
 
+def heap(values, descending=False):
+    """Пирамидальная сортировка."""
+    n = len(values)
+    for i in range(n // 2 - 1, -1, -1):
+        sift_down(values, i, n, descending)
+    for end in range(n - 1, 0, -1):
+        values[0], values[end] = values[end], values[0]
+        sift_down(values, 0, end, descending)
+
+
+def sift_down(values, index, size, descending):
+    """Просеивание элемента index в куче размера size."""
+    while True:
+        selected = index
+        for child in (2 * index + 1, 2 * index + 2):
+            if child < size and earlier(values[selected], values[child], descending):
+                selected = child
+        if selected == index:
+            return
+        values[index], values[selected] = values[selected], values[index]
+        index = selected
+
+
 # Таблица сортировок: имя из командной строки — функция сортировки.
 # Добавление сортировки — новая функция и строка таблицы.
 METHODS = {
@@ -147,4 +170,5 @@ METHODS = {
     "counting": counting,
     "quick": quick,
     "merge": merge,
+    "heap": heap,
 }
