@@ -1,28 +1,13 @@
-"""mathtool.py — точка входа приложения mathtool.
-
-Команды:
-    python mathtool.py solve -a 1 -b -3 -c 2      решение уравнения
-    python mathtool.py stats --input numbers.txt  показатели последовательности
-    python mathtool.py series --func sqplus --eps 0.0001
-    python mathtool.py integrate --func ratio --from 0 --to 20 --steps 1000
-    python mathtool.py fill -c 20 --seed 1 -o small.txt
-    python mathtool.py sort -m quick -i small.txt
-    python mathtool.py search -v 5 -i sorted.txt
-    python mathtool.py select -k 4 -i selection.txt --seed 1
-    python mathtool.py shuffle -i selection.txt --seed 1 -o shuffled.txt
-
-Ввод-вывод сосредоточен здесь: расчётные модули пакета calc ничего не
-печатают и не запрашивают ввод, а возвращают результат значением.
-"""
-
 import sys
 import time
 
 from calc import arrays, equation, integration, selection, series, sorting, stats
 from cli import build_parser
 
+
 def print_error(message):
     print(message, file=sys.stderr)
+
 
 def read_coefficients_from_keyboard():
     coefficients = {}
@@ -182,7 +167,6 @@ def handle_integrate(args):
     print(formula)
     print(f"Значение интеграла: {value:.{integration.DIGITS}f}")
     return 0
-
 
 
 def handle_fill(args):

@@ -1,20 +1,10 @@
-"""calc.stats — показатели числовой последовательности.
-
-Каждый показатель оформлен отдельной функцией: она получает список чисел
-и возвращает значение. Показатель, которого не существует, обозначается
-значением None — это не ошибка.
-"""
-
 import math
 
-# Предельное количество чисел в последовательности
 MAX_COUNT = 20
-# Предельное по модулю значение числа последовательности
 MAX_ABS = 10000
 
 
 def validate_values(values):
-
     if not values:
         raise ValueError("последовательность пуста")
     if len(values) > MAX_COUNT:
@@ -110,7 +100,6 @@ def product(values):
 
 
 def max_by_modulus(values):
-
     result = values[0]
     for value in values:
         if abs(value) > abs(result):
@@ -119,7 +108,6 @@ def max_by_modulus(values):
 
 
 def min_by_modulus(values):
-
     result = values[0]
     for value in values:
         if abs(value) < abs(result):
@@ -136,7 +124,6 @@ def total_of_negatives(values):
 
 
 def are_integers(values):
-
     for value in values:
         if not value.is_integer():
             return False
@@ -144,7 +131,6 @@ def are_integers(values):
 
 
 def count_even_positive(values):
-
     if not are_integers(values):
         return None
     result = 0
@@ -155,7 +141,6 @@ def count_even_positive(values):
 
 
 def total_divisible_by_three(values):
-
     if not are_integers(values):
         return None
     result = 0.0
@@ -165,9 +150,6 @@ def total_divisible_by_three(values):
     return result
 
 
-# Таблица показателей: подпись, функция, формат вывода.
-# Добавление показателя — это новая функция и одна строка таблицы;
-# порядок строк задаёт порядок вывода.
 REPORT = [
     ("Количество", len, "d"),
     ("Сумма", total, ".3f"),
@@ -181,7 +163,6 @@ REPORT = [
     ("Наибольшее", maximum, ".3f"),
     ("Положительных", count_positive, "d"),
     ("Отрицательных", count_negative, "d"),
-    # Показатели дополнительных заданий
     ("Произведение", product, ".3f"),
     ("Наиб. по модулю", max_by_modulus, ".3f"),
     ("Наим. по модулю", min_by_modulus, ".3f"),

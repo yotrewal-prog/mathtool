@@ -1,18 +1,9 @@
-"""cli.py — разбор параметров командной строки.
-
-Разбор выполняется в два этапа: сначала определяется имя команды,
-затем разбираются её собственные параметры. Разбор по количеству
-параметров не применяется: команд несколько, а количество параметров
-их не различает.
-"""
-
 import argparse
 
 from calc import arrays, integration, series, sorting
 
 
 def build_parser():
-
     parser = argparse.ArgumentParser(
         prog="mathtool",
         description=(
@@ -22,7 +13,6 @@ def build_parser():
         allow_abbrev=False,
     )
     subparsers = parser.add_subparsers(dest="command")
-
 
     solve_parser = subparsers.add_parser(
         "solve",
@@ -44,7 +34,6 @@ def build_parser():
         "-c", type=int, help="коэффициент C: целое число по модулю не более 10000"
     )
 
-    # Команда stats: числа читаются из файла или со стандартного ввода
     stats_parser = subparsers.add_parser(
         "stats",
         help="показатели числовой последовательности",
@@ -59,7 +48,6 @@ def build_parser():
         "--input", help="имя файла с числами; без параметра числа читаются со стандартного ввода"
     )
 
-    # Команда series: сумма числового ряда
     series_parser = subparsers.add_parser(
         "series",
         help="сумма числового ряда",
@@ -80,7 +68,6 @@ def build_parser():
     series_group.add_argument("--terms", type=int, help="число слагаемых: от 1 до 10000")
     series_group.add_argument("--eps", type=float, help="точность: больше нуля и не грубее 0.0001")
 
-    # Команда integrate: численное интегрирование
     integrate_parser = subparsers.add_parser(
         "integrate",
         help="численное интегрирование",
@@ -106,7 +93,6 @@ def build_parser():
         "--steps", type=int, required=True, help="число прямоугольников: от 1 до 100000"
     )
 
-    # Команда fill: генерация массива случайных целых чисел
     fill_parser = subparsers.add_parser(
         "fill",
         help="генерация массива случайных целых чисел",
@@ -135,7 +121,6 @@ def build_parser():
         "-o", "--output", help="имя файла для созданного массива"
     )
 
-    # Команда sort: сортировка массива
     sort_parser = subparsers.add_parser(
         "sort",
         help="сортировка массива",
@@ -160,7 +145,6 @@ def build_parser():
         "-o", "--output", help="имя файла для отсортированного массива"
     )
 
-    # Команда search: двоичный поиск в упорядоченном массиве
     search_parser = subparsers.add_parser(
         "search",
         help="двоичный поиск значения в упорядоченном массиве",
@@ -179,7 +163,6 @@ def build_parser():
         "-i", "--input", help="имя файла с упорядоченным массивом"
     )
 
-    # Команда select: k-я порядковая статистика
     select_parser = subparsers.add_parser(
         "select",
         help="поиск k-й порядковой статистики",
@@ -201,7 +184,6 @@ def build_parser():
         "--seed", type=int, help="начальное значение генератора"
     )
 
-    # Команда shuffle: перемешивание массива
     shuffle_parser = subparsers.add_parser(
         "shuffle",
         help="перемешивание массива",
