@@ -14,9 +14,9 @@ def read_coefficients_from_keyboard():
     for name in ("A", "B", "C"):
         text = input(f"Введите {name}: ")
         try:
-            coefficients[name] = int(text)
-        except ValueError:
-            raise ValueError("коэффициент не является целым числом") from None
+            text = input(f"Введите {name}: ")
+        except EOFError:
+            raise ValueError("ввод прерван") from None
     return coefficients
 
 
